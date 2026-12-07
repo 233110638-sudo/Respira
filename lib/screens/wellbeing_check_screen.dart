@@ -16,10 +16,17 @@ class WellbeingCheckScreen extends StatefulWidget {
 }
 
 class _WellbeingQuestion {
-  const _WellbeingQuestion({required this.question, required this.area});
+  const _WellbeingQuestion({
+    required this.question,
+    required this.area,
+    this.examples = const [],
+  });
 
   final String question;
   final CheckArea area;
+
+  /// Ejemplos sencillos para entender a qué se refiere la pregunta.
+  final List<String> examples;
 
   bool get isSafetyQuestion => area == CheckArea.seguridad;
 }
@@ -81,6 +88,13 @@ class _WellbeingCheckScreenState extends State<WellbeingCheckScreen> {
       question:
           '¿Has tenido pensamientos de acabar con tu vida o de hacerte daño de alguna manera?',
       area: CheckArea.seguridad,
+      // Ejemplos recomendados por la psicóloga para aclarar la pregunta.
+      examples: [
+        'Pensar que estarías mejor muerto/a o que sería mejor no despertar.',
+        'Desear desaparecer o no seguir aquí.',
+        'Sentir que los demás estarían mejor sin ti.',
+        'Pensar en hacerte daño a propósito, aunque no lo hayas hecho.',
+      ],
     ),
   ];
 
@@ -274,6 +288,10 @@ class _WellbeingCheckScreenState extends State<WellbeingCheckScreen> {
                               letterSpacing: -0.3,
                             ),
                           ),
+                          if (currentQ.examples.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            _QuestionExamples(examples: currentQ.examples),
+                          ],
                         ],
                       ),
                     ),
@@ -394,6 +412,67 @@ class _OptionTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Lista de ejemplos debajo de la pregunta para aclarar a qué se refiere.
+class _QuestionExamples extends StatelessWidget {
+  const _QuestionExamples({required this.examples});
+
+  final List<String> examples;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.borde),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Por ejemplo, nos referimos a:',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textoPrincipal,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final example in examples)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 7, right: 10),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: AppColors.textoSecundario,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      example,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        color: AppColors.textoSecundario,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

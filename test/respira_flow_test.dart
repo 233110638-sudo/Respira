@@ -52,6 +52,8 @@ void main() {
 
     expect(find.text('1 de 9 · últimas 2 semanas'), findsOneWidget);
     expect(find.text('Necesito ayuda ahora'), findsOneWidget);
+    // Los ejemplos solo aparecen en la pregunta de seguridad.
+    expect(find.text('Por ejemplo, nos referimos a:'), findsNothing);
 
     // No se puede avanzar sin seleccionar una respuesta.
     await tester.tap(find.text('Siguiente'));
@@ -66,6 +68,8 @@ void main() {
     // Pregunta de seguridad: la Línea de la Vida siempre está en pantalla.
     expect(find.text('9 de 9 · últimas 2 semanas'), findsOneWidget);
     expect(find.text('Línea de la Vida'), findsOneWidget);
+    expect(find.text('Por ejemplo, nos referimos a:'), findsOneWidget);
+    expect(find.text('Sentir que los demás estarían mejor sin ti.'), findsOneWidget);
     await _responder(tester, 'Nunca', 'Ver mis sugerencias');
 
     // Resultados: sin diagnóstico y con el psicólogo siempre presente.
