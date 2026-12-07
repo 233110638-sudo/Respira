@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core_theme.dart';
 
 class CrisisScreen extends StatelessWidget {
   const CrisisScreen({super.key});
 
-  void _copiarNumero(BuildContext context, String numero, String etiqueta) {
-    Clipboard.setData(ClipboardData(text: numero));
-    ScaffoldMessenger.of(context).showSnackBar(
+  /// En el celular abre el teléfono con el número listo para llamar.
+  /// Si no se puede (por ejemplo en la computadora), copia el número.
+  Future<void> _llamar(
+    BuildContext context,
+    String numero,
+    String etiqueta,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final plataforma = Theme.of(context).platform;
+    final esCelular =
+        plataforma == TargetPlatform.android ||
+        plataforma == TargetPlatform.iOS;
+
+    if (esCelular) {
+      try {
+        final abierto = await launchUrl(Uri(scheme: 'tel', path: numero));
+        if (abierto) return;
+      } catch (_) {
+        // Si no se pudo abrir el teléfono, se copia el número.
+      }
+    }
+
+    await Clipboard.setData(ClipboardData(text: numero));
+    messenger.showSnackBar(
       SnackBar(
-        content: Text('$etiqueta copiado: $numero'),
-        duration: const Duration(seconds: 3),
+        content: Text('$etiqueta copiado: $numero. Márcalo desde tu teléfono.'),
+        duration: const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -148,7 +170,7 @@ class CrisisScreen extends StatelessWidget {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => _copiarNumero(
+                  onTap: () => _llamar(
                     context,
                     '8009112000',
                     'Número de la Línea de la Vida',
@@ -202,7 +224,7 @@ class CrisisScreen extends StatelessWidget {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => _copiarNumero(
+                  onTap: () => _llamar(
                     context,
                     '911',
                     'Número del 911',
