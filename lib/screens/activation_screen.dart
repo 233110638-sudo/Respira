@@ -127,6 +127,13 @@ class ActivationScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              Padding(
+                padding: const EdgeInsets.only(left: 28, top: 2),
+                child: Text(
+                  group.description,
+                  style: const TextStyle(fontSize: 13, color: AppColors.textoSecundario),
+                ),
+              ),
               const SizedBox(height: 10),
               for (final step in group.steps) ...[
                 _StepTile(
