@@ -80,6 +80,16 @@ class AuthService {
     }
   }
 
+  /// Avisa cada vez que se abre (true) o se cierra (false) la sesión.
+  /// Si Firebase no está disponible, siempre es false.
+  Stream<bool> get sesionAbierta {
+    try {
+      return _auth.authStateChanges().map((usuario) => usuario != null);
+    } catch (_) {
+      return Stream.value(false);
+    }
+  }
+
   /// Nombre de quien tiene la sesión abierta, si se conoce.
   String? get nombreActual {
     try {
