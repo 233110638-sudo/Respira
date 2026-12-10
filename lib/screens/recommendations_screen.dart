@@ -59,7 +59,7 @@ class RecommendationsScreen extends StatelessWidget {
 
   static final _respiracion = _Suggestion(
     key: 'respiracion',
-    title: 'Respiración 4-7-8',
+    title: 'Respiración 4-4-4',
     description: 'Una pausa breve para bajar el ritmo y enfocarte.',
     icon: Icons.air_rounded,
     builder: (_) => const BreathingScreen(),

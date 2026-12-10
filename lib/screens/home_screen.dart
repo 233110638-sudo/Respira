@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core_theme.dart';
+import '../data/auth_service.dart';
 import '../data/respira_store.dart';
-import '../data/small_steps.dart';
+import '../data/pasos_store.dart';
 import '../widgets/action_card.dart';
 import '../widgets/calm_scene.dart';
 import '../widgets/mood_check_in.dart';
@@ -26,11 +27,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedTabIndex = 0;
 
+  final _auth = AuthService();
+
   String get _saludo {
     final hora = DateTime.now().hour;
-    if (hora < 12) return 'Buenos días';
-    if (hora < 19) return 'Buenas tardes';
-    return 'Buenas noches';
+    final saludo = hora < 12
+        ? 'Buenos días'
+        : hora < 19
+            ? 'Buenas tardes'
+            : 'Buenas noches';
+    final nombre = _auth.nombreActual?.split(' ').first;
+    return nombre == null ? saludo : '$saludo, $nombre';
   }
 
   Widget _buildHomeTabContent() {
@@ -144,8 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 14),
           ActionCard(
             icon: Icons.air_rounded,
-            title: 'Respiración 4-7-8',
-            description: 'Una pausa guiada para bajar el ritmo y enfocarte.',
+            title: 'Respiración 4-4-4',
+            description: 'Una pausa guiada para bajar el ritmo. Puedes subir la dificultad.',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const BreathingScreen()),
@@ -378,7 +385,8 @@ class _TodayStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<RespiraStore>();
-    final steps = allSmallSteps;
+    final steps = context.watch<PasosStore>().allSteps;
+    if (steps.isEmpty) return const SizedBox.shrink();
     final step = steps[DateTime.now().day % steps.length];
     final done = store.isStepDone(step.id);
 

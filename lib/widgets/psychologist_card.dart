@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core_theme.dart';
 import '../screens/crisis_screen.dart';
+import '../screens/psicologos_mapa_screen.dart';
 
 /// Muestra la información para buscar a un psicólogo.
 void showPsychologistSheet(BuildContext context) {
@@ -75,6 +76,29 @@ void showPsychologistSheet(BuildContext context) {
                 ),
               ),
               const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PsicologosMapaScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.map_rounded, size: 20),
+                  label: const Text('Ver psicólogos en Tolcayuca'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.psicologo,
+                    foregroundColor: Colors.white,
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 height: 48,
