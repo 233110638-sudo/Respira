@@ -37,6 +37,15 @@ Cada documento de `pasos` usa su id como identificador del paso (por ejemplo `ca
 
 Las reglas de seguridad están en `firestore.rules`: los pasos solo se pueden leer.
 
+### Administradores
+En la pantalla de bienvenida está el botón "Acceso para administradores". Al iniciar sesión se abre un panel para agregar, editar o borrar pasos.
+
+Para dar de alta a un administrador (desde la consola de Firebase):
+1. En **Authentication**, activar el proveedor **Correo electrónico/contraseña** y agregar el usuario.
+2. Copiar el **UID** de ese usuario.
+3. En Firestore, crear en la colección `administradores` un documento cuyo **id sea ese UID**, con los campos `nombre`, `correo`, `rol` (string) y `activo` (boolean, `true`).
+4. Publicar las reglas de `firestore.rules`.
+
 Para generar la configuración de Firebase en una computadora nueva:
 
     dart pub global activate flutterfire_cli
