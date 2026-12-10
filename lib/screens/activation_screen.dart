@@ -133,6 +133,13 @@ class ActivationScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              Padding(
+                padding: const EdgeInsets.only(left: 28, top: 2),
+                child: Text(
+                  group.description,
+                  style: const TextStyle(fontSize: 13, color: AppColors.textoSecundario),
+                ),
+              ),
               const SizedBox(height: 10),
               for (final step in group.steps) ...[
                 _StepTile(
@@ -214,6 +221,17 @@ class _StepTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () => _mostrarGuia(context, step),
+                icon: const Icon(Icons.menu_book_rounded, size: 18),
+                label: const Text('Ver guía'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primario,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+              const SizedBox(width: 4),
               Text(
                 '${step.minutes} min',
                 style: const TextStyle(fontSize: 12, color: AppColors.textoSecundario),
@@ -224,4 +242,42 @@ class _StepTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Muestra la guía ilustrada del paso (imagen local en guias/<id>.png).
+void _mostrarGuia(BuildContext context, SmallStep step) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => Dialog(
+      insetPadding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              child: Image.asset(
+                'guias/${step.id}.png',
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) => const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Text('Esta guía todavía no está disponible.'),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton.filledTonal(
+                tooltip: 'Cerrar',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
