@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core_theme.dart';
+import '../data/breathing_levels.dart';
 import '../widgets/crisis_badge_button.dart';
 
 class BreathingScreen extends StatefulWidget {
@@ -17,11 +18,12 @@ class _BreathingScreenState extends State<BreathingScreen> {
   bool _isRunning = true;
 
   _BreathingPhase _currentPhase = _BreathingPhase.inhala;
-  int _secondsLeftInPhase = 4;
 
-  static const int _inhalaDuration = 4;
-  static const int _sostenDuration = 7;
-  static const int _exhalaDuration = 8;
+  /// Posición en [nivelesRespiracion]. Se empieza en el básico (4-4-4).
+  int _nivel = 0;
+  NivelRespiracion get _actual => nivelesRespiracion[_nivel];
+
+  late int _secondsLeftInPhase = _actual.inhala;
 
   @override
   void initState() {
@@ -43,19 +45,30 @@ class _BreathingScreenState extends State<BreathingScreen> {
           switch (_currentPhase) {
             case _BreathingPhase.inhala:
               _currentPhase = _BreathingPhase.sosten;
-              _secondsLeftInPhase = _sostenDuration;
+              _secondsLeftInPhase = _actual.sosten;
               break;
             case _BreathingPhase.sosten:
               _currentPhase = _BreathingPhase.exhala;
-              _secondsLeftInPhase = _exhalaDuration;
+              _secondsLeftInPhase = _actual.exhala;
               break;
             case _BreathingPhase.exhala:
               _currentPhase = _BreathingPhase.inhala;
-              _secondsLeftInPhase = _inhalaDuration;
+              _secondsLeftInPhase = _actual.inhala;
               break;
           }
         }
       });
+    });
+  }
+
+  bool get _hayNivelSiguiente => _nivel < nivelesRespiracion.length - 1;
+
+  /// Cambia de nivel y reinicia el ciclo desde "Inhala".
+  void _cambiarNivel(int nuevo) {
+    setState(() {
+      _nivel = nuevo;
+      _currentPhase = _BreathingPhase.inhala;
+      _secondsLeftInPhase = _actual.inhala;
     });
   }
 
@@ -79,12 +92,12 @@ class _BreathingScreenState extends State<BreathingScreen> {
   double get _circleScale {
     switch (_currentPhase) {
       case _BreathingPhase.inhala:
-        final progress = (4 - _secondsLeftInPhase) / 4;
+        final progress = (_actual.inhala - _secondsLeftInPhase) / _actual.inhala;
         return 0.82 + (0.18 * progress);
       case _BreathingPhase.sosten:
         return 1.0;
       case _BreathingPhase.exhala:
-        final progress = (8 - _secondsLeftInPhase) / 8;
+        final progress = (_actual.exhala - _secondsLeftInPhase) / _actual.exhala;
         return 1.0 - (0.18 * progress);
     }
   }
@@ -124,16 +137,60 @@ class _BreathingScreenState extends State<BreathingScreen> {
               const SizedBox(height: 36),
 
               // Título centrado
-              const Text(
-                'Respiración 4-7-8',
+              Text(
+                'Respiración ${_actual.patron}',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textoPrincipal,
                   letterSpacing: -0.5,
                 ),
               ),
+              const SizedBox(height: 10),
+              _IndicadorNivel(nivel: _nivel, total: nivelesRespiracion.length),
+              const SizedBox(height: 8),
+              Text(
+                'Nivel ${_actual.nombre.toLowerCase()} · ${_actual.descripcion}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, color: AppColors.textoSecundario),
+              ),
+              if (_hayNivelSiguiente) ...[
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: () => _cambiarNivel(_nivel + 1),
+                  icon: const Icon(Icons.trending_up_rounded, size: 18),
+                  label: Text(
+                    'Subir dificultad a ${nivelesRespiracion[_nivel + 1].patron}',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primario,
+                    side: const BorderSide(color: AppColors.primario),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ] else ...[
+                const SizedBox(height: 14),
+                const Text(
+                  'Estás en el nivel más alto. Ve a tu ritmo.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primario,
+                  ),
+                ),
+              ],
+              if (_nivel > 0)
+                TextButton(
+                  onPressed: () => _cambiarNivel(_nivel - 1),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.textoSecundario),
+                  child: Text(
+                    'Bajar a ${nivelesRespiracion[_nivel - 1].patron}',
+                  ),
+                ),
 
               const Spacer(),
 
@@ -235,6 +292,39 @@ class _BreathingScreenState extends State<BreathingScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Puntos que muestran en qué nivel va el ejercicio.
+class _IndicadorNivel extends StatelessWidget {
+  const _IndicadorNivel({required this.nivel, required this.total});
+
+  final int nivel;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Nivel ${nivel + 1} de $total',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < total; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: i == nivel ? 22 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: i <= nivel
+                    ? AppColors.primario
+                    : AppColors.primario.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+        ],
       ),
     );
   }

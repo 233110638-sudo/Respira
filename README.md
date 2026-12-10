@@ -13,7 +13,7 @@ Respira es una aplicación hecha con Flutter que acompaña a personas que atravi
 - Pregunta de seguridad sobre pensamientos de quitarse la vida: muestra la Línea de la Vida en pantalla y, si la respuesta no es "Nunca", abre la pantalla de ayuda.
 - "Pequeños pasos": actividades breves que se marcan como hechas, con progreso.
 - "Tres cosas buenas": ejercicio para escribir momentos positivos del día.
-- Ejercicio guiado de respiración 4-7-8.
+- Ejercicio guiado de respiración: empieza en 4-4-4 y se puede subir a 6-6-6 y 8-8-8.
 - Lecturas breves sobre ánimo, autocuidado y búsqueda de ayuda.
 - Consejos para acompañar a alguien con ánimo bajo.
 - Botón "Necesito ayuda ahora" con la Línea de la Vida (800 911 2000) y el 911.
