@@ -64,7 +64,12 @@ class PasosStore extends ChangeNotifier {
     for (final local in stepGroups) {
       final pasosDelGrupo = porGrupo.remove(local.title.toLowerCase());
       if (pasosDelGrupo != null) {
-        resultado.add(StepGroup(title: local.title, icon: local.icon, steps: pasosDelGrupo));
+        resultado.add(StepGroup(
+          title: local.title,
+          description: local.description,
+          icon: local.icon,
+          steps: pasosDelGrupo,
+        ));
       }
     }
     // Grupos nuevos que solo existen en la base de datos.
@@ -72,6 +77,7 @@ class PasosStore extends ChangeNotifier {
       final nombre = nombres[entrada.key]!;
       resultado.add(StepGroup(
         title: nombre[0].toUpperCase() + nombre.substring(1),
+        description: '',
         icon: Icons.star_rounded,
         steps: entrada.value,
       ));
