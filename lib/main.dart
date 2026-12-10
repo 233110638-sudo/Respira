@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core_theme.dart';
+import 'data/pasos_store.dart';
 import 'data/respira_store.dart';
 import 'firebase_options.dart';
 import 'splash_screen.dart';
@@ -26,8 +27,12 @@ class RespiraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => RespiraStore(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => RespiraStore()),
+        // Los pasos se piden a Firestore al abrir la app.
+        ChangeNotifierProvider(create: (_) => PasosStore()..cargar()),
+      ],
       child: MaterialApp(
         title: 'Respira',
         debugShowCheckedModeBanner: false,

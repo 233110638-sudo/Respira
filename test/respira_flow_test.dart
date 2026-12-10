@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:respira/core_theme.dart';
+import 'package:respira/data/pasos_store.dart';
 import 'package:respira/data/respira_store.dart';
 import 'package:respira/screens/welcome_screen.dart';
 import 'package:respira/widgets/calm_scene.dart';
 
 Widget _app() {
-  return ChangeNotifierProvider(
-    create: (_) => RespiraStore(),
+  // En las pruebas no se llama a cargar(): se usan los pasos locales.
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => RespiraStore()),
+      ChangeNotifierProvider(create: (_) => PasosStore()),
+    ],
     child: MaterialApp(theme: buildRespiraTheme(), home: const WelcomeScreen()),
   );
 }

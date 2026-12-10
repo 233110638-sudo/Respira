@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core_theme.dart';
+import '../data/pasos_store.dart';
 import '../data/respira_store.dart';
 import '../data/small_steps.dart';
 import '../widgets/calm_scene.dart';
@@ -22,8 +23,9 @@ class ActivationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<RespiraStore>();
-    final total = allSmallSteps.length;
-    final hechos = store.completedStepsCount;
+    final pasos = context.watch<PasosStore>();
+    final total = pasos.allSteps.length;
+    final hechos = pasos.allSteps.where((step) => store.isStepDone(step.id)).length;
 
     return Scaffold(
       backgroundColor: AppColors.fondo,
@@ -93,7 +95,7 @@ class ActivationScreen extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: TweenAnimationBuilder<double>(
-                      tween: Tween(end: hechos / total),
+                      tween: Tween(end: total == 0 ? 0.0 : hechos / total),
                       duration: const Duration(milliseconds: 350),
                       builder: (context, value, _) => LinearProgressIndicator(
                         value: value,
@@ -112,7 +114,11 @@ class ActivationScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            for (final group in stepGroups) ...[
+            if (pasos.cargando && !pasos.desdeFirestore) ...[
+              const LinearProgressIndicator(minHeight: 2),
+              const SizedBox(height: 14),
+            ],
+            for (final group in pasos.groups) ...[
               Row(
                 children: [
                   Icon(group.icon, size: 20, color: AppColors.primario),
@@ -183,6 +189,20 @@ class _StepTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
+              if (step.imageUrl.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    step.imageUrl,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    // Si la imagen no carga, simplemente no se muestra.
+                    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Text(
                   step.text,

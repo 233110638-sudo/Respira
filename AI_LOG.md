@@ -7,3 +7,4 @@
 | Antigravity | Ajuste visual de las pantallas según los diseños | Reestructuracion de las carpetas del proyecto para tener un mejor orden|
 | Antigravity | Implementacion de la pantalla de respiracion | Estudio del código para poder explicarlo |
 | Claude | Modificación del proyecto original y ajuste del diseño del nuevo proyecto | Definición de los requisitos del cambio (sin diagnósticos, psicólogo obligatorio, Línea de la Vida); pendiente: revisión del código y de los textos con la psicóloga |
+| Claude | Conexión de Pequeños pasos con Cloud Firestore (lectura de la colección pasos con respaldo local) | Creación del proyecto en Firebase, la colección pasos y las reglas de seguridad; configuración con flutterfire y pruebas en la app |

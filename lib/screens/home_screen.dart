@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core_theme.dart';
 import '../data/respira_store.dart';
-import '../data/small_steps.dart';
+import '../data/pasos_store.dart';
 import '../widgets/action_card.dart';
 import '../widgets/calm_scene.dart';
 import '../widgets/mood_check_in.dart';
@@ -378,7 +378,8 @@ class _TodayStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<RespiraStore>();
-    final steps = allSmallSteps;
+    final steps = context.watch<PasosStore>().allSteps;
+    if (steps.isEmpty) return const SizedBox.shrink();
     final step = steps[DateTime.now().day % steps.length];
     final done = store.isStepDone(step.id);
 
