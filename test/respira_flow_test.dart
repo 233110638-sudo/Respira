@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:respira/core_theme.dart';
 import 'package:respira/data/pasos_store.dart';
 import 'package:respira/data/respira_store.dart';
+import 'package:respira/screens/login_screen.dart';
 import 'package:respira/screens/welcome_screen.dart';
 import 'package:respira/widgets/calm_scene.dart';
 
@@ -103,5 +104,29 @@ void main() {
     expect(find.text('Esto es para ti'), findsOneWidget);
     expect(find.text('Línea de la Vida'), findsOneWidget);
     expect(find.text('Habla con un psicólogo'), findsOneWidget);
+  });
+
+  testWidgets('el inicio de sesión pide correo y contraseña antes de enviar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app());
+    await tester.tap(find.text('Acceso para administradores'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    // Sin datos no se intenta iniciar sesión.
+    await tester.tap(find.text('Entrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe tu correo'), findsOneWidget);
+    expect(find.text('Escribe tu contraseña'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, 'correo-sin-arroba');
+    await tester.tap(find.text('Entrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe un correo válido'), findsOneWidget);
   });
 }
