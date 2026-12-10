@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Copia de las reglas publicadas en la consola de Firebase
+// (proyecto respira-ed56d). Si se cambian allá, actualizar aquí.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cualquiera puede leer los pasos; nadie puede modificarlos desde la app.
+    match /pasos/{paso} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Todo lo demás queda cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

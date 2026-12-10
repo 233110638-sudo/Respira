@@ -23,6 +23,25 @@ Respira es una aplicación hecha con Flutter que acompaña a personas que atravi
 flutter pub get
 flutter run
 
+## Base de datos (Firebase)
+Los "Pequeños pasos" se leen de la colección `pasos` de Cloud Firestore (proyecto `respira-ed56d`). Si no hay conexión, la app usa la lista local de `lib/data/small_steps.dart`.
+
+Cada documento de `pasos` usa su id como identificador del paso (por ejemplo `caminar`) y tiene estos campos:
+
+| Campo | Tipo | Ejemplo |
+|---|---|---|
+| `texto` | string | "Camina 5 minutos, aunque sea dentro de casa" |
+| `grupo` | string | "Mover el cuerpo" |
+| `minutos` | number | 5 |
+| `imagenUrl` | string | "" (opcional) |
+
+Las reglas de seguridad están en `firestore.rules`: los pasos solo se pueden leer.
+
+Para generar la configuración de Firebase en una computadora nueva:
+
+    dart pub global activate flutterfire_cli
+    flutterfire configure --project=respira-ed56d
+
 ## Estructura de carpetas
 
 
