@@ -151,8 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 14),
           ActionCard(
             icon: Icons.air_rounded,
-            title: 'Respiración 4-7-8',
-            description: 'Una pausa guiada para bajar el ritmo y enfocarte.',
+            title: 'Respiración 4-4-4',
+            description: 'Una pausa guiada para bajar el ritmo. Puedes subir la dificultad.',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const BreathingScreen()),
