@@ -147,7 +147,9 @@ class _BreathingScreenState extends State<BreathingScreen> {
                   letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
+              _IndicadorNivel(nivel: _nivel, total: nivelesRespiracion.length),
+              const SizedBox(height: 8),
               Text(
                 'Nivel ${_actual.nombre.toLowerCase()} · ${_actual.descripcion}',
                 textAlign: TextAlign.center,
@@ -169,7 +171,26 @@ class _BreathingScreenState extends State<BreathingScreen> {
                     textStyle: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
+              ] else ...[
+                const SizedBox(height: 14),
+                const Text(
+                  'Estás en el nivel más alto. Ve a tu ritmo.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primario,
+                  ),
+                ),
               ],
+              if (_nivel > 0)
+                TextButton(
+                  onPressed: () => _cambiarNivel(_nivel - 1),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.textoSecundario),
+                  child: Text(
+                    'Bajar a ${nivelesRespiracion[_nivel - 1].patron}',
+                  ),
+                ),
 
               const Spacer(),
 
@@ -271,6 +292,39 @@ class _BreathingScreenState extends State<BreathingScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Puntos que muestran en qué nivel va el ejercicio.
+class _IndicadorNivel extends StatelessWidget {
+  const _IndicadorNivel({required this.nivel, required this.total});
+
+  final int nivel;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Nivel ${nivel + 1} de $total',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < total; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: i == nivel ? 22 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: i <= nivel
+                    ? AppColors.primario
+                    : AppColors.primario.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+        ],
       ),
     );
   }
