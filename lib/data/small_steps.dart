@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 
 class SmallStep {
-  const SmallStep({required this.id, required this.text, required this.minutes});
+  const SmallStep({
+    required this.id,
+    required this.text,
+    required this.minutes,
+    this.imageUrl = '',
+  });
+
+  /// Crea un paso a partir de un documento de la colección "pasos".
+  /// Campos: texto, minutos, grupo e imagenUrl (opcional).
+  factory SmallStep.fromFirestore(String id, Map<String, dynamic> data) {
+    final texto = data['texto'];
+    final minutos = data['minutos'];
+    final imagen = data['imagenUrl'];
+    return SmallStep(
+      id: id,
+      text: texto is String ? texto.trim() : '',
+      minutes: minutos is num ? minutos.round() : 1,
+      imageUrl: imagen is String ? imagen.trim() : '',
+    );
+  }
 
   final String id;
   final String text;
   final int minutes;
+
+  /// Imagen de apoyo. Vacío si el paso no tiene imagen.
+  final String imageUrl;
 }
 
 class StepGroup {

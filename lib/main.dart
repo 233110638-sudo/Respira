@@ -1,12 +1,23 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core_theme.dart';
 import 'data/respira_store.dart';
+import 'firebase_options.dart';
 import 'splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Si Firebase no arranca (por ejemplo, sin internet), la app
+  // sigue funcionando con los datos locales.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('No se pudo iniciar Firebase: $e');
+  }
   runApp(const RespiraApp());
 }
 
