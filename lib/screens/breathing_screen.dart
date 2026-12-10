@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core_theme.dart';
+import '../data/breathing_levels.dart';
 import '../widgets/crisis_badge_button.dart';
 
 class BreathingScreen extends StatefulWidget {
@@ -17,11 +18,12 @@ class _BreathingScreenState extends State<BreathingScreen> {
   bool _isRunning = true;
 
   _BreathingPhase _currentPhase = _BreathingPhase.inhala;
-  int _secondsLeftInPhase = 4;
 
-  static const int _inhalaDuration = 4;
-  static const int _sostenDuration = 7;
-  static const int _exhalaDuration = 8;
+  /// Posición en [nivelesRespiracion]. Se empieza en el básico (4-4-4).
+  int _nivel = 0;
+  NivelRespiracion get _actual => nivelesRespiracion[_nivel];
+
+  late int _secondsLeftInPhase = _actual.inhala;
 
   @override
   void initState() {
@@ -43,15 +45,15 @@ class _BreathingScreenState extends State<BreathingScreen> {
           switch (_currentPhase) {
             case _BreathingPhase.inhala:
               _currentPhase = _BreathingPhase.sosten;
-              _secondsLeftInPhase = _sostenDuration;
+              _secondsLeftInPhase = _actual.sosten;
               break;
             case _BreathingPhase.sosten:
               _currentPhase = _BreathingPhase.exhala;
-              _secondsLeftInPhase = _exhalaDuration;
+              _secondsLeftInPhase = _actual.exhala;
               break;
             case _BreathingPhase.exhala:
               _currentPhase = _BreathingPhase.inhala;
-              _secondsLeftInPhase = _inhalaDuration;
+              _secondsLeftInPhase = _actual.inhala;
               break;
           }
         }
@@ -79,12 +81,12 @@ class _BreathingScreenState extends State<BreathingScreen> {
   double get _circleScale {
     switch (_currentPhase) {
       case _BreathingPhase.inhala:
-        final progress = (4 - _secondsLeftInPhase) / 4;
+        final progress = (_actual.inhala - _secondsLeftInPhase) / _actual.inhala;
         return 0.82 + (0.18 * progress);
       case _BreathingPhase.sosten:
         return 1.0;
       case _BreathingPhase.exhala:
-        final progress = (8 - _secondsLeftInPhase) / 8;
+        final progress = (_actual.exhala - _secondsLeftInPhase) / _actual.exhala;
         return 1.0 - (0.18 * progress);
     }
   }
@@ -124,10 +126,10 @@ class _BreathingScreenState extends State<BreathingScreen> {
               const SizedBox(height: 36),
 
               // Título centrado
-              const Text(
-                'Respiración 4-7-8',
+              Text(
+                'Respiración ${_actual.patron}',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textoPrincipal,
