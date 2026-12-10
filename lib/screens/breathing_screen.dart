@@ -61,6 +61,17 @@ class _BreathingScreenState extends State<BreathingScreen> {
     });
   }
 
+  bool get _hayNivelSiguiente => _nivel < nivelesRespiracion.length - 1;
+
+  /// Cambia de nivel y reinicia el ciclo desde "Inhala".
+  void _cambiarNivel(int nuevo) {
+    setState(() {
+      _nivel = nuevo;
+      _currentPhase = _BreathingPhase.inhala;
+      _secondsLeftInPhase = _actual.inhala;
+    });
+  }
+
   void _togglePause() {
     setState(() {
       _isRunning = !_isRunning;
@@ -136,6 +147,29 @@ class _BreathingScreenState extends State<BreathingScreen> {
                   letterSpacing: -0.5,
                 ),
               ),
+              const SizedBox(height: 6),
+              Text(
+                'Nivel ${_actual.nombre.toLowerCase()} · ${_actual.descripcion}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 14, color: AppColors.textoSecundario),
+              ),
+              if (_hayNivelSiguiente) ...[
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: () => _cambiarNivel(_nivel + 1),
+                  icon: const Icon(Icons.trending_up_rounded, size: 18),
+                  label: Text(
+                    'Subir dificultad a ${nivelesRespiracion[_nivel + 1].patron}',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primario,
+                    side: const BorderSide(color: AppColors.primario),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
 
               const Spacer(),
 
