@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../core_theme.dart';
 import '../data/auth_service.dart';
 import '../data/pasos_store.dart';
+import 'login_screen.dart';
+import 'welcome_screen.dart';
 
 /// Panel para que un administrador agregue, edite o borre
 /// los "Pequeños pasos" de la colección pasos.
@@ -20,7 +22,12 @@ class AdminScreen extends StatelessWidget {
 
   Future<void> _cerrarSesion(BuildContext context) async {
     await (authService ?? AuthService()).cerrarSesion();
-    if (context.mounted) Navigator.pop(context);
+    if (!context.mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   /// Vuelve a leer los pasos para que el resto de la app se actualice.
@@ -102,6 +109,14 @@ class AdminScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Abrir la app',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+            ),
+            icon: const Icon(Icons.spa_rounded),
+          ),
           TextButton.icon(
             onPressed: () => _cerrarSesion(context),
             icon: const Icon(Icons.logout_rounded, size: 18),

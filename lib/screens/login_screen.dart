@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core_theme.dart';
 import '../data/auth_service.dart';
+import '../widgets/respira_waves.dart';
 import 'admin_screen.dart';
+import 'welcome_screen.dart';
 
-/// Inicio de sesión para administradores.
-/// Quien usa la app para cuidarse no necesita cuenta.
+/// Inicio de sesión con correo y contraseña.
+/// Los administradores van a su panel; los demás, a la bienvenida.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.authService});
 
@@ -41,13 +43,17 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      final admin = await _auth.iniciarSesion(_correo.text, _contrasena.text);
+      final sesion = await _auth.iniciarSesion(_correo.text, _contrasena.text);
       if (!mounted) return;
-      Navigator.pushReplacement(
+      final admin = sesion.admin;
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (_) => AdminScreen(admin: admin, authService: _auth),
+          builder: (_) => admin != null
+              ? AdminScreen(admin: admin, authService: _auth)
+              : const WelcomeScreen(),
         ),
+        (_) => false,
       );
     } on AuthException catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
@@ -76,10 +82,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.admin_panel_settings_rounded,
-                      size: 52,
-                      color: AppColors.primario,
+                    const Center(
+                      child: RespiraWaves(
+                        width: 60,
+                        height: 38,
+                        color: AppColors.primario,
+                        strokeWidth: 3.0,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     const Text(
@@ -94,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Acceso solo para administradores de Respira.',
+                      'Entra con tu cuenta para continuar.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: AppColors.textoSecundario),
                     ),
