@@ -23,6 +23,37 @@ Respira es una aplicación hecha con Flutter que acompaña a personas que atravi
 flutter pub get
 flutter run
 
+## Base de datos (Firebase)
+Los "Pequeños pasos" se leen de la colección `pasos` de Cloud Firestore (proyecto `respira-ed56d`). Si no hay conexión, la app usa la lista local de `lib/data/small_steps.dart`.
+
+Cada documento de `pasos` usa su id como identificador del paso (por ejemplo `caminar`) y tiene estos campos:
+
+| Campo | Tipo | Ejemplo |
+|---|---|---|
+| `texto` | string | "Camina 5 minutos, aunque sea dentro de casa" |
+| `grupo` | string | "Mover el cuerpo" |
+| `minutos` | number | 5 |
+| `imagenUrl` | string | "" (opcional) |
+
+Las reglas de seguridad están en `firestore.rules`: los pasos solo se pueden leer.
+
+### Cuentas
+La app abre en **Iniciar sesión**; quien no tiene cuenta puede **registrarse** con nombre, correo y contraseña. El perfil se guarda en la colección `usuarios` (id = UID) con `nombre`, `correo` y `creado`. La sesión queda guardada y se cierra desde Inicio.
+
+### Administradores
+Si quien inicia sesión es administrador, se abre un panel para agregar, editar o borrar pasos.
+
+Para dar de alta a un administrador (desde la consola de Firebase):
+1. En **Authentication**, activar el proveedor **Correo electrónico/contraseña** y agregar el usuario.
+2. Copiar el **UID** de ese usuario.
+3. En Firestore, crear en la colección `administradores` un documento cuyo **id sea ese UID**, con los campos `nombre`, `correo`, `rol` (string) y `activo` (boolean, `true`).
+4. Publicar las reglas de `firestore.rules`.
+
+Para generar la configuración de Firebase en una computadora nueva:
+
+    dart pub global activate flutterfire_cli
+    flutterfire configure --project=respira-ed56d
+
 ## Estructura de carpetas
 
 
