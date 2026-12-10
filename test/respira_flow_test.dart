@@ -5,6 +5,7 @@ import 'package:respira/core_theme.dart';
 import 'package:respira/data/pasos_store.dart';
 import 'package:respira/data/respira_store.dart';
 import 'package:respira/screens/login_screen.dart';
+import 'package:respira/screens/register_screen.dart';
 import 'package:respira/screens/welcome_screen.dart';
 import 'package:respira/widgets/calm_scene.dart';
 
@@ -128,5 +129,36 @@ void main() {
     await tester.tap(find.text('Entrar'));
     await tester.pumpAndSettle();
     expect(find.text('Escribe un correo válido'), findsOneWidget);
+  });
+
+  testWidgets('el registro revisa los datos antes de crear la cuenta', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(theme: buildRespiraTheme(), home: const LoginScreen()),
+    );
+    await tester.tap(find.text('Regístrate'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterScreen), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Crear cuenta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe tu nombre'), findsOneWidget);
+    expect(find.text('Escribe tu correo'), findsOneWidget);
+    expect(find.text('Escribe una contraseña'), findsOneWidget);
+
+    final campos = find.byType(TextFormField);
+    await tester.enterText(campos.at(0), 'Ana');
+    await tester.enterText(campos.at(1), 'ana@correo.com');
+    await tester.enterText(campos.at(2), '123');
+    await tester.enterText(campos.at(3), '456');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Crear cuenta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Usa al menos 6 caracteres'), findsOneWidget);
+    expect(find.text('Las contraseñas no coinciden'), findsOneWidget);
   });
 }

@@ -4,6 +4,7 @@ import '../core_theme.dart';
 import '../data/auth_service.dart';
 import '../widgets/respira_waves.dart';
 import 'admin_screen.dart';
+import 'register_screen.dart';
 import 'welcome_screen.dart';
 
 /// Inicio de sesión con correo y contraseña.
@@ -198,6 +199,31 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                       ),
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text(
+                          '¿No tienes cuenta?',
+                          style: TextStyle(color: AppColors.textoSecundario),
+                        ),
+                        TextButton(
+                          onPressed: _cargando
+                              ? null
+                              : () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => RegisterScreen(authService: _auth),
+                                    ),
+                                  ),
+                          child: const Text(
+                            'Regístrate',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
