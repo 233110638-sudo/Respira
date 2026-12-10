@@ -13,9 +13,17 @@ import 'respira_waves.dart';
 /// Vive fuera del Navigator (en el builder de MaterialApp), por eso
 /// recibe la llave del Navigator para abrir diálogos y cambiar de pantalla.
 class SesionBar extends StatefulWidget {
-  const SesionBar({super.key, required this.navigatorKey, this.authService});
+  const SesionBar({
+    super.key,
+    required this.navigatorKey,
+    required this.child,
+    this.authService,
+  });
 
   final GlobalKey<NavigatorState> navigatorKey;
+
+  /// La pantalla actual, que se muestra debajo de la barra.
+  final Widget child;
   final AuthService? authService;
 
   @override
@@ -74,7 +82,23 @@ class _SesionBarState extends State<SesionBar> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_abierta) return const SizedBox.shrink();
+    if (!_abierta) return widget.child;
+    return Column(
+      children: [
+        _barra(),
+        // La barra ya ocupa el espacio de arriba de la pantalla.
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _barra() {
     return SafeArea(
       bottom: false,
       child: Container(

@@ -7,6 +7,8 @@ import 'package:respira/data/respira_store.dart';
 import 'package:respira/screens/login_screen.dart';
 import 'package:respira/screens/register_screen.dart';
 import 'package:respira/screens/welcome_screen.dart';
+import 'package:respira/data/auth_service.dart';
+import 'package:respira/widgets/sesion_bar.dart';
 import 'package:respira/widgets/calm_scene.dart';
 
 Widget _app() {
@@ -160,4 +162,37 @@ void main() {
     expect(find.text('Usa al menos 6 caracteres'), findsOneWidget);
     expect(find.text('Las contraseñas no coinciden'), findsOneWidget);
   });
+
+  testWidgets('con sesión abierta se ve la barra y pide confirmar antes de salir', (
+    tester,
+  ) async {
+    final llave = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: llave,
+        theme: buildRespiraTheme(),
+        home: const Scaffold(body: Text('Pantalla')),
+        builder: (context, child) => SesionBar(
+          navigatorKey: llave,
+          authService: _SesionDePrueba(),
+          child: child!,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pantalla'), findsOneWidget);
+    await tester.tap(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Quieres cerrar tu sesión en Respira?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pantalla'), findsOneWidget);
+  });
+}
+
+/// Simula una sesión abierta sin usar Firebase.
+class _SesionDePrueba extends AuthService {
+  @override
+  Stream<bool> get sesionAbierta => Stream.value(true);
 }

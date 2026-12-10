@@ -7,6 +7,7 @@ import 'data/pasos_store.dart';
 import 'data/respira_store.dart';
 import 'firebase_options.dart';
 import 'splash_screen.dart';
+import 'widgets/sesion_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,9 @@ Future<void> main() async {
   runApp(const RespiraApp());
 }
 
+/// Llave del Navigator, para que la barra de sesión pueda cambiar de pantalla.
+final respiraNavigatorKey = GlobalKey<NavigatorState>();
+
 class RespiraApp extends StatelessWidget {
   const RespiraApp({super.key});
 
@@ -35,6 +39,7 @@ class RespiraApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'Respira',
+        navigatorKey: respiraNavigatorKey,
         debugShowCheckedModeBanner: false,
         theme: buildRespiraTheme(),
         home: const SplashScreen(),
@@ -48,7 +53,11 @@ class RespiraApp extends StatelessWidget {
               child: Material(
                 elevation: 2,
                 color: AppColors.fondo,
-                child: child,
+                // La barra de sesión queda arriba en todas las pantallas.
+                child: SesionBar(
+                  navigatorKey: respiraNavigatorKey,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           ),
