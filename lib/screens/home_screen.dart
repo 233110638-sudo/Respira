@@ -9,6 +9,7 @@ import '../widgets/action_card.dart';
 import '../widgets/calm_scene.dart';
 import '../widgets/mood_check_in.dart';
 import '../widgets/psychologist_card.dart';
+import '../widgets/respira_waves.dart';
 import 'activation_screen.dart';
 import 'articles_screen.dart';
 import 'breathing_screen.dart';
@@ -35,13 +36,31 @@ class _HomeScreenState extends State<HomeScreen> {
     final saludo = hora < 12
         ? 'Buenos días'
         : hora < 19
-            ? 'Buenas tardes'
-            : 'Buenas noches';
+        ? 'Buenas tardes'
+        : 'Buenas noches';
     final nombre = _auth.nombreActual?.split(' ').first;
     return nombre == null ? saludo : '$saludo, $nombre';
   }
 
   Future<void> _cerrarSesion() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cerrar sesión'),
+        content: const Text('¿Quieres cerrar tu sesión en Respira?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
     await _auth.cerrarSesion();
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
@@ -51,24 +70,56 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Barra superior visible en todas las pestañas.
+  Widget _buildTopBar() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+      decoration: const BoxDecoration(
+        color: AppColors.fondo,
+        border: Border(bottom: BorderSide(color: Color(0xFFE8ECE8))),
+      ),
+      child: Row(
+        children: [
+          const RespiraWaves(
+            width: 28,
+            height: 18,
+            color: AppColors.primario,
+            strokeWidth: 2.2,
+          ),
+          const SizedBox(width: 10),
+          const Text(
+            'Respira',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textoPrincipal,
+            ),
+          ),
+          const Spacer(),
+          TextButton.icon(
+            onPressed: _cerrarSesion,
+            icon: const Icon(Icons.logout_rounded, size: 18),
+            label: const Text('Cerrar sesión'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textoSecundario,
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHomeTabContent() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 100),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _cerrarSesion,
-              icon: const Icon(Icons.logout_rounded, size: 18),
-              label: const Text('Cerrar sesión'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textoSecundario,
-                textStyle: const TextStyle(fontSize: 13),
-              ),
-            ),
-          ),
+          const SizedBox(height: 8),
           // Paisaje según la hora del día, con el saludo encima
           CalmScene(
             height: 180,
@@ -114,9 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const WellbeingCheckScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const WellbeingCheckScreen()),
               );
             },
           ),
@@ -164,7 +213,8 @@ class _HomeScreenState extends State<HomeScreen> {
             iconColor: AppColors.calido,
             iconBackground: AppColors.calidoFondo,
             title: 'Tres cosas buenas',
-            description: 'Escribe tres momentos sencillos que valieron la pena.',
+            description:
+                'Escribe tres momentos sencillos que valieron la pena.',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const GratitudeScreen()),
@@ -192,72 +242,81 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.fondo,
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            // Contenido de la pestaña activa
-            Positioned.fill(
-              child: IndexedStack(
-                index: _selectedTabIndex,
+            _buildTopBar(),
+            Expanded(
+              child: Stack(
                 children: [
-                  _buildHomeTabContent(),
-                  _buildToolsTabContent(),
-                  const ArticlesScreen(isEmbedded: true),
-                  const SupportSomeoneScreen(isEmbedded: true),
-                ],
-              ),
-            ),
-
-            // Botón flotante "Necesito ayuda ahora" alineado abajo a la derecha
-            Positioned(
-              right: 20,
-              bottom: 20,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CrisisScreen()),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(30),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 13,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.alerta,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.alerta.withValues(alpha: 0.32),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
+                  // Contenido de la pestaña activa
+                  Positioned.fill(
+                    child: IndexedStack(
+                      index: _selectedTabIndex,
                       children: [
-                        Icon(
-                          Icons.call_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Necesito ayuda ahora',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        _buildHomeTabContent(),
+                        _buildToolsTabContent(),
+                        const ArticlesScreen(isEmbedded: true),
+                        const SupportSomeoneScreen(isEmbedded: true),
                       ],
                     ),
                   ),
-                ),
+
+                  // Botón flotante "Necesito ayuda ahora" alineado abajo a la derecha
+                  Positioned(
+                    right: 20,
+                    bottom: 20,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const CrisisScreen(),
+                            ),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(30),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 13,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.alerta,
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.alerta.withValues(alpha: 0.32),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.call_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Necesito ayuda ahora',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -266,9 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: Color(0xFFE8ECE8), width: 1),
-          ),
+          border: Border(top: BorderSide(color: Color(0xFFE8ECE8), width: 1)),
         ),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
         child: Row(
@@ -344,10 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeActionCard extends StatelessWidget {
-  const _HomeActionCard({
-    required this.title,
-    required this.onTap,
-  });
+  const _HomeActionCard({required this.title, required this.onTap});
 
   final String title;
   final VoidCallback onTap;
@@ -456,13 +510,24 @@ class _TodayStepCard extends StatelessWidget {
             children: [
               ElevatedButton.icon(
                 onPressed: () => store.toggleStep(step.id),
-                icon: Icon(done ? Icons.undo_rounded : Icons.check_rounded, size: 18),
+                icon: Icon(
+                  done ? Icons.undo_rounded : Icons.check_rounded,
+                  size: 18,
+                ),
                 label: Text(done ? 'Deshacer' : 'Lo hice'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: done ? Colors.white : AppColors.calido,
-                  foregroundColor: done ? AppColors.textoPrincipal : Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  foregroundColor: done
+                      ? AppColors.textoPrincipal
+                      : Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
