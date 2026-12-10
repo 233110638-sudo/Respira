@@ -19,6 +19,12 @@ service cloud.firestore {
       allow write: if esAdmin();
     }
 
+    // Perfil de cada usuario registrado: solo él puede verlo y editarlo.
+    match /usuarios/{uid} {
+      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
     // Cada administrador solo puede leer su propio documento.
     // Los administradores se dan de alta desde la consola de Firebase.
     match /administradores/{uid} {

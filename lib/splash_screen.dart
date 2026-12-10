@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core_theme.dart';
+import 'data/auth_service.dart';
+import 'screens/login_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'widgets/respira_waves.dart';
 
@@ -17,12 +19,19 @@ class _SplashScreenState extends State<SplashScreen> {
     _abrirBienvenida();
   }
 
+  /// Si no hay sesión abierta, primero se pide iniciar sesión o
+  /// registrarse. Si Firebase no está disponible, se entra directo
+  /// para que la app siga sirviendo sin conexión.
   Future<void> _abrirBienvenida() async {
-    await Future.delayed(const Duration(milliseconds: 900));
+    final espera = Future.delayed(const Duration(milliseconds: 900));
+    final haySesion = await AuthService().haySesion();
+    await espera;
     if (!mounted) return;
+    final Widget destino =
+        haySesion == false ? const LoginScreen() : const WelcomeScreen();
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+      MaterialPageRoute(builder: (context) => destino),
     );
   }
 

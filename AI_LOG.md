@@ -9,3 +9,4 @@
 | Claude | Modificación del proyecto original y ajuste del diseño del nuevo proyecto | Definición de los requisitos del cambio (sin diagnósticos, psicólogo obligatorio, Línea de la Vida); pendiente: revisión del código y de los textos con la psicóloga |
 | Claude | Conexión de Pequeños pasos con Cloud Firestore (lectura de la colección pasos con respaldo local) | Creación del proyecto en Firebase, la colección pasos y las reglas de seguridad; configuración con flutterfire y pruebas en la app |
 | Claude | Inicio de sesión de administradores con Firebase Auth y panel para administrar los pasos | Alta de la colección administradores y de los usuarios en Firebase; publicación de las reglas y pruebas del inicio de sesión |
+| Claude | Registro de usuarios y pantalla de inicio de sesión al abrir la app | Decisión de pedir cuenta al inicio; activación de Authentication y pruebas del registro |

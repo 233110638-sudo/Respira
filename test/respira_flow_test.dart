@@ -114,10 +114,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app());
-    await tester.tap(find.text('Acceso para administradores'));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
+    await tester.pumpWidget(
+      MaterialApp(theme: buildRespiraTheme(), home: const LoginScreen()),
+    );
 
     // Sin datos no se intenta iniciar sesión.
     await tester.tap(find.text('Entrar'));

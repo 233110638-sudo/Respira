@@ -37,8 +37,11 @@ Cada documento de `pasos` usa su id como identificador del paso (por ejemplo `ca
 
 Las reglas de seguridad están en `firestore.rules`: los pasos solo se pueden leer.
 
+### Cuentas
+La app abre en **Iniciar sesión**; quien no tiene cuenta puede **registrarse** con nombre, correo y contraseña. El perfil se guarda en la colección `usuarios` (id = UID) con `nombre`, `correo` y `creado`. La sesión queda guardada y se cierra desde Inicio.
+
 ### Administradores
-En la pantalla de bienvenida está el botón "Acceso para administradores". Al iniciar sesión se abre un panel para agregar, editar o borrar pasos.
+Si quien inicia sesión es administrador, se abre un panel para agregar, editar o borrar pasos.
 
 Para dar de alta a un administrador (desde la consola de Firebase):
 1. En **Authentication**, activar el proveedor **Correo electrónico/contraseña** y agregar el usuario.

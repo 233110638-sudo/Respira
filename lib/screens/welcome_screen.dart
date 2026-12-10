@@ -3,7 +3,6 @@ import '../core_theme.dart';
 import '../widgets/calm_scene.dart';
 import '../widgets/respira_waves.dart';
 import 'consent_screen.dart';
-import 'login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -86,19 +85,6 @@ class WelcomeScreen extends StatelessWidget {
                   fontSize: 12,
                   color: AppColors.textoSecundario,
                   height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                ),
-                icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
-                label: const Text('Acceso para administradores'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textoSecundario,
-                  textStyle: const TextStyle(fontSize: 13),
                 ),
               ),
             ],

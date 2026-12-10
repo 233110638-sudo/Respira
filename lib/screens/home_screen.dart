@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core_theme.dart';
+import '../data/auth_service.dart';
 import '../data/respira_store.dart';
 import '../data/pasos_store.dart';
 import '../widgets/action_card.dart';
@@ -13,6 +14,7 @@ import 'articles_screen.dart';
 import 'breathing_screen.dart';
 import 'crisis_screen.dart';
 import 'gratitude_screen.dart';
+import 'login_screen.dart';
 import 'support_someone_screen.dart';
 import 'wellbeing_check_screen.dart';
 
@@ -26,11 +28,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedTabIndex = 0;
 
+  final _auth = AuthService();
+
   String get _saludo {
     final hora = DateTime.now().hour;
-    if (hora < 12) return 'Buenos días';
-    if (hora < 19) return 'Buenas tardes';
-    return 'Buenas noches';
+    final saludo = hora < 12
+        ? 'Buenos días'
+        : hora < 19
+            ? 'Buenas tardes'
+            : 'Buenas noches';
+    final nombre = _auth.nombreActual?.split(' ').first;
+    return nombre == null ? saludo : '$saludo, $nombre';
+  }
+
+  Future<void> _cerrarSesion() async {
+    await _auth.cerrarSesion();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   Widget _buildHomeTabContent() {
@@ -39,7 +57,18 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _cerrarSesion,
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: const Text('Cerrar sesión'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textoSecundario,
+                textStyle: const TextStyle(fontSize: 13),
+              ),
+            ),
+          ),
           // Paisaje según la hora del día, con el saludo encima
           CalmScene(
             height: 180,
