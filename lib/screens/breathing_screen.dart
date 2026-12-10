@@ -113,183 +113,197 @@ class _BreathingScreenState extends State<BreathingScreen> {
     return Scaffold(
       backgroundColor: AppColors.fondoMenta,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
-            children: [
-              // Barra superior: botón cerrar (X) y botón "Necesito ayuda ahora"
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: AppColors.textoPrincipal,
-                      size: 28,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const CrisisBadgeButton(),
-                ],
-              ),
-              const SizedBox(height: 36),
-
-              // Título centrado
-              Text(
-                'Respiración ${_actual.patron}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textoPrincipal,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              _IndicadorNivel(nivel: _nivel, total: nivelesRespiracion.length),
-              const SizedBox(height: 8),
-              Text(
-                'Nivel ${_actual.nombre.toLowerCase()} · ${_actual.descripcion}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: AppColors.textoSecundario),
-              ),
-              if (_hayNivelSiguiente) ...[
-                const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  onPressed: () => _cambiarNivel(_nivel + 1),
-                  icon: const Icon(Icons.trending_up_rounded, size: 18),
-                  label: Text(
-                    'Subir dificultad a ${nivelesRespiracion[_nivel + 1].patron}',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primario,
-                    side: const BorderSide(color: AppColors.primario),
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ] else ...[
-                const SizedBox(height: 14),
-                const Text(
-                  'Estás en el nivel más alto. Ve a tu ritmo.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primario,
-                  ),
-                ),
-              ],
-              if (_nivel > 0)
-                TextButton(
-                  onPressed: () => _cambiarNivel(_nivel - 1),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.textoSecundario),
-                  child: Text(
-                    'Bajar a ${nivelesRespiracion[_nivel - 1].patron}',
-                  ),
-                ),
-
-              const Spacer(),
-
-              // Círculo animado de respiración
-              Center(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 900),
-                  curve: Curves.easeInOut,
-                  width: 230 * _circleScale,
-                  height: 230 * _circleScale,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primario,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primario.withValues(alpha: 0.18),
-                        blurRadius: 30,
-                        spreadRadius: 8,
-                      ),
-                    ],
+        // Se puede desplazar para que nada se corte en pantallas chicas,
+        // en horizontal o con letra grande.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      // Barra superior: botón cerrar (X) y botón "Necesito ayuda ahora"
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: AppColors.textoPrincipal,
+                              size: 28,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                          const CrisisBadgeButton(),
+                        ],
+                      ),
+                      const SizedBox(height: 36),
+
+                      // Título centrado
                       Text(
-                        _phaseText,
+                        'Respiración ${_actual.patron}',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Colors.white,
                           fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '$_secondsLeftInPhase',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 58,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.textoPrincipal,
+                          letterSpacing: -0.5,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-
-              // Acciones inferiores: Pausar y Terminar
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Botón de texto: Pausar / Reanudar
-                    GestureDetector(
-                      onTap: _togglePause,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                      const SizedBox(height: 10),
+                      _IndicadorNivel(nivel: _nivel, total: nivelesRespiracion.length),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Nivel ${_actual.nombre.toLowerCase()} · ${_actual.descripcion}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 14, color: AppColors.textoSecundario),
+                      ),
+                      if (_hayNivelSiguiente) ...[
+                        const SizedBox(height: 14),
+                        OutlinedButton.icon(
+                          onPressed: () => _cambiarNivel(_nivel + 1),
+                          icon: const Icon(Icons.trending_up_rounded, size: 18),
+                          label: Text(
+                            'Subir dificultad a ${nivelesRespiracion[_nivel + 1].patron}',
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primario,
+                            side: const BorderSide(color: AppColors.primario),
+                            shape: const StadiumBorder(),
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
-                        child: Text(
-                          _isRunning ? 'Pausar' : 'Reanudar',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textoPrincipal,
+                      ] else ...[
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Estás en el nivel más alto. Ve a tu ritmo.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primario,
+                          ),
+                        ),
+                      ],
+                      if (_nivel > 0)
+                        TextButton(
+                          onPressed: () => _cambiarNivel(_nivel - 1),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.textoSecundario),
+                          child: Text(
+                            'Bajar a ${nivelesRespiracion[_nivel - 1].patron}',
+                          ),
+                        ),
+
+                      const Spacer(),
+
+                      // Círculo animado de respiración
+                      Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 900),
+                          curve: Curves.easeInOut,
+                          width: 230 * _circleScale,
+                          height: 230 * _circleScale,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primario,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primario.withValues(alpha: 0.18),
+                                blurRadius: 30,
+                                spreadRadius: 8,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _phaseText,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$_secondsLeftInPhase',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 58,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
 
-                    // Botón cápsula: Terminar
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primario,
-                        foregroundColor: Colors.white,
-                        shape: const StadiumBorder(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 36,
-                          vertical: 15,
+                      const Spacer(),
+
+                      // Acciones inferiores: Pausar y Terminar
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Botón de texto: Pausar / Reanudar
+                            GestureDetector(
+                              onTap: _togglePause,
+                              behavior: HitTestBehavior.opaque,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                child: Text(
+                                  _isRunning ? 'Pausar' : 'Reanudar',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textoPrincipal,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Botón cápsula: Terminar
+                            ElevatedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primario,
+                                foregroundColor: Colors.white,
+                                shape: const StadiumBorder(),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 36,
+                                  vertical: 15,
+                                ),
+                                elevation: 0,
+                              ),
+                              child: const Text(
+                                'Terminar',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        elevation: 0,
                       ),
-                      child: const Text(
-                        'Terminar',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

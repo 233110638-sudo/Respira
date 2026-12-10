@@ -83,9 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           const MoodCheckIn(),
           const SizedBox(height: 14),
-          const PsychologistCard(),
-          const SizedBox(height: 14),
           const _TodayStepCard(),
+          const SizedBox(height: 14),
+          const PsychologistCard(),
           const SizedBox(height: 14),
           _HomeActionCard(
             title: 'Hacer el chequeo de bienestar',
