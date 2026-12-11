@@ -176,7 +176,7 @@ class CrisisScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
 
-                      // Tarjeta 1: Línea de la Vida (Rojo sólido)
+                      // Tarjeta 1: Línea de la Vida (Verde sólido)
                       Material(
                         color: Colors.transparent,
                         child: InkWell(
@@ -193,11 +193,11 @@ class CrisisScreen extends StatelessWidget {
                               vertical: 18,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.alerta,
+                              color: AppColors.lineaVida,
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.alerta.withValues(alpha: 0.25),
+                                  color: AppColors.lineaVida.withValues(alpha: 0.25),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
