@@ -35,9 +35,9 @@ class LifelineCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.alertaFondo,
+            color: AppColors.lineaVidaFondo,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFF3CFCB), width: 1.2),
+            border: Border.all(color: AppColors.lineaVidaBorde, width: 1.2),
           ),
           child: Row(
             children: [
@@ -45,7 +45,7 @@ class LifelineCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: AppColors.alerta,
+                  color: AppColors.lineaVida,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -75,7 +75,7 @@ class LifelineCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.alerta,
+                        color: AppColors.lineaVida,
                       ),
                     ),
                     const Text(
@@ -92,7 +92,7 @@ class LifelineCard extends StatelessWidget {
               const Icon(
                 Icons.copy_rounded,
                 size: 18,
-                color: AppColors.alerta,
+                color: AppColors.lineaVida,
               ),
             ],
           ),
