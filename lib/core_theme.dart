@@ -15,6 +15,9 @@ class AppColors {
   static const Color alerta = Color(0xFFA82721); // Rojo para botones de emergencia y crisis
   static const Color alertaFondo = Color(0xFFFDEEED); // Fondo rosa suave para avisos de riesgo
   static const Color borde = Color(0xFFE2E6E3); // Borde sutil de tarjetas
+  static const Color lineaVida = Color(0xFF2E7D4F); // Verde para la Línea de la Vida
+  static const Color lineaVidaFondo = Color(0xFFE8F5EC); // Fondo verde suave de su tarjeta
+  static const Color lineaVidaBorde = Color(0xFFC3E2CE); // Borde de su tarjeta
   static const Color calido = Color(0xFFE59A4C); // Acento cálido para ánimo y logros
   static const Color calidoFondo = Color(0xFFFFF3E6); // Fondo cálido suave
   static const Color psicologo = Color(0xFF3E5C8A); // Azul para la recomendación profesional
